@@ -3,8 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="theme-color" content="#17191F">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WAVO — Prototype UX (iPhone 18)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="WAVO : covoiturage vérifié et sûr entre Abidjan et Grand-Bassam.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="WAVO">
+<meta name="application-name" content="WAVO">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<title>WAVO — Covoiturage Abidjan · Grand-Bassam</title>
 <style>
 :root{
   --green:#17191F; --green-2:#2c2f38; --green-soft:#FFF3CC;
@@ -383,7 +393,7 @@ body{display:block;overflow:hidden;min-height:0;background:#E4E6EB}
 .screen-header{padding-top:calc(var(--st) + 76px)!important}
 .back-btn,.logo-top{top:calc(var(--st) + 26px)!important}
 .hero{padding-top:calc(var(--st) + 56px)!important}
-.fabbar{top:calc(var(--st) + 18px)}
+.fabbar{top:calc(var(--st) + 28px)}
 .drvcard{top:calc(var(--st) + 16px)}
 .toast{top:calc(var(--st) + 22px)}
 .cam .ctop{padding-top:calc(var(--st) + 30px)}
@@ -392,6 +402,8 @@ body{display:block;overflow:hidden;min-height:0;background:#E4E6EB}
 .bottom-nav{padding-bottom:calc(var(--sb) + 4px);height:calc(78px + var(--sb))}
 .screen{padding-bottom:calc(100px + var(--sb))}
 @media (min-width:520px){body{background:radial-gradient(circle at 50% 30%,#EEF0F4,#D9DCE3)}.viewport{top:12px;bottom:12px;height:auto;border-radius:34px;overflow:hidden}}
+.netbar{position:absolute;top:0;left:0;right:0;z-index:700;padding:calc(var(--st) + 3px) 12px 4px;font-size:11px;font-weight:700;text-align:center;line-height:1.3;color:#17191F;background:#E58A24}
+.netbar.on{background:#168A63;color:#fff}.netbar b{font-weight:800}
 </style>
 </head>
 <body>
@@ -428,6 +440,7 @@ body{display:block;overflow:hidden;min-height:0;background:#E4E6EB}
 <div class="viewport" id="vp">
   <div class="island"><i></i></div>
   <div class="statusbar" id="statusbar"><span id="clock">9:41</span><span class="sb-right">􀙇 5G <span class="battery"></span></span></div>
+  <div class="netbar" id="netBar" role="status" aria-live="polite" hidden></div>
   <div class="toast" id="toast"></div>
 
   <!-- 1 ONBOARDING -->
@@ -449,6 +462,7 @@ body{display:block;overflow:hidden;min-height:0;background:#E4E6EB}
       <button class="btn-secondary" onclick="go('screen-publish')"><span class="btn-label"><svg class="ic "><use href="#i-driver"/></svg>Je propose un trajet</span><span>›</span></button>
       <button class="btn-primary" onclick="go('screen-login')">Continuer</button>
       <p class="footer-note">Économique • Pratique • Humain</p>
+      <div class="card static" id="installCard" hidden style="margin-top:14px"><div class="card-row" style="justify-content:flex-start;gap:12px"><svg class="si" style="width:26px;height:26px"><use href="#i-share"/></svg><div style="flex:1"><b>Installer WAVO</b><div class="card-sub" id="installTxt" style="font-size:12.5px;line-height:1.4">Ajoutez l'application à votre écran d'accueil : elle marche aussi sans connexion.</div></div></div><button class="btn-primary" id="installBtn" style="margin-top:10px" onclick="installApp()">Installer l'application</button></div>
     </div>
   </div>
 
@@ -520,6 +534,7 @@ body{display:block;overflow:hidden;min-height:0;background:#E4E6EB}
     </div>
     <div class="sheet">
       <h2 class="st" id="hello">Où allez-vous ?</h2>
+      <div class="wbanner" id="homeInstall" hidden style="background:#17191F;color:#fff;margin:-4px 0 12px;display:flex;align-items:center;gap:10px;padding:10px 12px"><svg class="si" style="width:22px;height:22px;flex:none"><use href="#i-share"/></svg><div style="flex:1;font-size:13px;line-height:1.35"><b style="color:#FFC928">Installer WAVO</b> sur votre téléphone, comme une vraie application.</div><button class="btn-primary" style="width:auto;padding:8px 14px;font-size:13px;margin:0" onclick="installApp()">Installer</button><button aria-label="Fermer" style="background:none;border:0;color:#9aa0ab;font-size:20px;padding:0 4px" onclick="hideInstall()">×</button></div>
       <div class="wbanner" id="promoBanner" hidden style="background:#FFF3CC;color:#6b4700;margin:-4px 0 12px">Offre de la semaine : code <b>TP10</b> = −10 % sur votre prochain trajet.</div>
       <div style="position:relative">
         <div class="input-group" style="margin-bottom:10px"><label>Départ</label><input id="from" class="input-field" value="Grand-Bassam" onchange="refreshMaps()"></div>
@@ -794,6 +809,8 @@ body{display:block;overflow:hidden;min-height:0;background:#E4E6EB}
         <div style="flex:1;border-left:1px solid #eee;border-right:1px solid #eee"><div class="card-sub">Note</div><div style="font-size:26px;font-weight:800;color:var(--amber)">4,9 ★</div></div>
         <div style="flex:1"><div class="card-sub">Gains (mois)</div><div style="font-size:20px;font-weight:800;color:var(--green);margin-top:4px">84 000 F</div></div></div>
       <div class="card" onclick="go('screen-eco')"><div class="card-row"><b><svg class="si" ><use href="#i-leaf"/></svg> Conducteur Éco-Responsable</b><span class="card-sub">›</span></div><div class="card-sub" id="drvEco"></div></div>
+      <h2 class="section-title">Mes trajets publiés</h2>
+      <div id="myTripsList"></div>
       <h2 class="section-title">Demandes de réservation</h2>
       <div class="card static"><div class="trip-top"><div class="avatar">AK<span class="tick">✓</span></div><div class="trip-info"><div class="trip-name">Aïcha K.</div><div class="trip-meta">1 place · 4,8 ★ · Vérifiée</div></div></div>
         <div style="display:flex;gap:8px;margin-top:12px"><button class="btn-outline" style="flex:1" onclick="this.parentNode.parentNode.remove();toast('Réservation refusée')">Refuser</button><button class="btn-primary" style="flex:1;margin:0;padding:10px" onclick="this.parentNode.parentNode.remove();toast('Passager accepté ✅')">Accepter</button></div></div>
@@ -873,6 +890,8 @@ body{display:block;overflow:hidden;min-height:0;background:#E4E6EB}
 
       <h2 class="section-title">À propos</h2>
       <div class="set-group">
+        <div class="set-row" id="installRow" hidden onclick="installApp()"><div class="t"><b>Installer l'application</b><small id="installRowT">Sur l'écran d'accueil, utilisable hors ligne</small></div><span class="chev">›</span></div>
+        <div class="set-row" id="netRow" onclick="flushQueue(true)"><div class="t"><b>Connexion</b><small id="netRowT">En ligne</small></div><span class="chev">⟳</span></div>
         <div class="set-row" onclick="openInfo('help')"><div class="t"><b>Aide et assistance</b><small>Questions fréquentes</small></div><span class="chev">›</span></div>
         <div class="set-row" onclick="openInfo('terms')"><div class="t"><b>Conditions d'utilisation</b></div><span class="chev">›</span></div>
         <div class="set-row" onclick="openInfo('privacy')"><div class="t"><b>Confidentialité</b><small>Vos données et vos droits</small></div><span class="chev">›</span></div>
@@ -1590,19 +1609,31 @@ applySet();
 
 /* ================= BRANCHEMENT AU SERVEUR WAVO ================= */
 let LIVE=false,TOKEN=null;try{TOKEN=localStorage.getItem('wavo_token')}catch(e){}
+class NetErr extends Error{}
 async function api(m,p,b){
-  const r=await fetch(p,{method:m,headers:{'content-type':'application/json',...(TOKEN?{authorization:'Bearer '+TOKEN}:{})},body:b?JSON.stringify(b):undefined});
+  let r;
+  try{r=await fetch(p,{method:m,headers:{'content-type':'application/json',...(TOKEN?{authorization:'Bearer '+TOKEN}:{})},body:b?JSON.stringify(b):undefined})}
+  catch(e){throw new NetErr('Hors ligne')}
   let j={};try{j=await r.json()}catch(e){}
+  if(r.status===503&&j.offline)throw new NetErr('Hors ligne');
   if(!r.ok)throw new Error(j.error||'Erreur serveur');return j;
 }
-function syncUser(u){Object.assign(SET,{name:u.name,gender:u.gender,verId:u.verId,verSelfie:u.verSelfie,verPermis:u.verPermis,phone:u.phone,ecoKg:u.ecoKg,ecoCars:u.ecoCars,ecoKm:u.ecoKm});saveSet();applySet()}
+function syncUser(u){store.profile=u;saveStore();Object.assign(SET,{name:u.name,gender:u.gender,verId:u.verId,verSelfie:u.verSelfie,verPermis:u.verPermis,phone:u.phone,ecoKg:u.ecoKg,ecoCars:u.ecoCars,ecoKm:u.ecoKm});saveSet();applySet()}
 async function loadComms(){try{const c=await api('GET','/api/me/communities');SET.comms={};c.forEach(k=>SET.comms[k]=true);saveSet()}catch(e){}}
 const RING_BY={'Jean-Marc':1,'Awa Koné':0,'Sarah':2};
 function toTrip(r){return {apiId:r.id,n:r.driver,i:r.driver.split(/[\s-]+/).map(w=>w[0]).slice(0,2).join('').toUpperCase(),g:r.gender,r:4.8,c:r.trips,y:2025,t:r.depart,tt:r.arrive,p:r.price,s:r.seatsLeft,ring:RING_BY[r.driver]??3,vf:r.verified,car:r.car,pl:r.plate,com:r.community,tog:0}}
 async function loadTrips(){
   if(!LIVE)return;
-  try{const rows=await api('GET','/api/trips?from='+encodeURIComponent($('from').value)+'&to='+encodeURIComponent($('to').value));TRIPS.length=0;rows.forEach(r=>TRIPS.push(toTrip(r)))}
-  catch(e){toast(e.message);if(/Connexion requise/.test(e.message))go('screen-login',true)}
+  try{
+    const rows=await api('GET','/api/trips?from='+encodeURIComponent($('from').value)+'&to='+encodeURIComponent($('to').value));
+    store.recent=rows.slice(0,30);saveStore();
+    TRIPS.length=0;rows.forEach(r=>TRIPS.push(toTrip(r)));
+  }catch(e){
+    if(e instanceof NetErr){
+      TRIPS.length=0;store.recent.forEach(r=>TRIPS.push(toTrip(r)));
+      toast(store.recent.length?'Hors ligne : derniers trajets consultés':'Hors ligne : aucun trajet en mémoire');
+    }else{toast(e.message);if(/Connexion requise/.test(e.message))go('screen-login',true)}
+  }
 }
 const _sendCode=sendCode;
 sendCode=async function(v){
@@ -1637,26 +1668,29 @@ pay=function(){
   const b=$('payBtn');b.disabled=true;
   const run=async()=>{
     b.textContent='Validation en cours…';
-    try{const r=await api('POST','/api/bookings',{tripId:sel.apiId,seats:paxN,pay:payM,promo:promo?'TP10':undefined});PIN=r.pin;finishBooking()}
+    try{const lid='b'+Date.now();const r=await apiQ('POST','/api/bookings',{tripId:sel.apiId,seats:paxN,pay:payM,promo:promo?'TP10':undefined,clientId:lid},{kind:'booking',lid});if(r.queued){PIN=String(1000+Math.floor(Math.random()*9000));bookMeta={lid,provisional:true}}else{PIN=r.pin;bookMeta={lid,id:r.id}}finishBooking()}
     catch(e){b.disabled=false;b.textContent='Payer '+fmt(total());toast(e.message)}
   };
   if(SET.faceId)runBio(run);else run();
 };
 async function publishTrip(){
-  if(!LIVE){toast('Trajet publié ✅');go('screen-driver',true);return}
+  const t={from:$('pFrom').value.trim()||'Grand-Bassam',to:$('pTo').value.trim()||'Cocody',price:($('pPriceIn').value||'').replace(/\D/g,''),seats:seatsN,womenOnly:pubWomen};
+  const lid='t'+Date.now();
+  if(!LIVE){store.myTrips.unshift({...t,lid,synced:true,ts:Date.now()});saveStore();toast('Trajet publié ✅');go('screen-driver',true);return}
   try{
-    await api('POST','/api/trips',{from:$('pFrom').value.trim()||'Grand-Bassam',to:$('pTo').value.trim()||'Cocody',price:($('pPriceIn').value||'').replace(/\D/g,''),seats:seatsN,womenOnly:pubWomen});
-    toast('Trajet publié ✅');go('screen-driver',true);
+    const r=await apiQ('POST','/api/trips',{...t,clientId:lid},{kind:'trip',lid});
+    store.myTrips.unshift({...t,lid,id:r.id,synced:!r.queued,ts:Date.now()});saveStore();
+    toast(r.queued?'Trajet enregistré sur l\'appareil. Il sera publié au retour du réseau.':'Trajet publié ✅');go('screen-driver',true);
   }catch(e){toast(e.message)}
 }
-const _confirmDoc=confirmDoc;confirmDoc=function(){const k=docKind;_confirmDoc();if(LIVE)api('POST','/api/me/verify',{kind:k==='id'?'id':'permis'}).catch(e=>toast(e.message))};
-const _finishLive=finishLive;finishLive=function(){_finishLive();if(LIVE)api('POST','/api/me/verify',{kind:'selfie'}).catch(e=>toast(e.message))};
-document.querySelectorAll('#genderChips .chip').forEach(c=>c.addEventListener('click',()=>{if(LIVE)api('PATCH','/api/me',{gender:c.dataset.g}).catch(()=>{})}));
-const _saveAccount=saveAccount;saveAccount=function(){_saveAccount();if(LIVE)api('PATCH','/api/me',{name:SET.name}).catch(()=>{})};
-const _finishTrip=finishTrip;finishTrip=function(){const was=ecoDone;_finishTrip();if(LIVE&&!was&&ecoDone)api('POST','/api/trips/complete',{passengers:paxN}).then(syncUser).catch(()=>{})};
-const _sendSOS=sendSOS;sendSOS=function(){_sendSOS();if(LIVE)api('POST','/api/sos',{note:'SOS'}).catch(()=>{})};
-const _joinComm=joinComm;joinComm=function(){const k=joinK;_joinComm();if(LIVE)api('POST','/api/me/communities',{community:k}).catch(()=>{})};
-const _openJoin=openJoin;openJoin=function(k){const was=!!SET.comms[k];_openJoin(k);if(LIVE&&was)api('POST','/api/me/communities',{community:k,leave:true}).catch(()=>{})};
+const _confirmDoc=confirmDoc;confirmDoc=function(){const k=docKind;_confirmDoc();if(LIVE)apiQ('POST','/api/me/verify',{kind:k==='id'?'id':'permis'}).catch(e=>toast(e.message))};
+const _finishLive=finishLive;finishLive=function(){_finishLive();if(LIVE)apiQ('POST','/api/me/verify',{kind:'selfie'}).catch(e=>toast(e.message))};
+document.querySelectorAll('#genderChips .chip').forEach(c=>c.addEventListener('click',()=>{if(LIVE)apiQ('PATCH','/api/me',{gender:c.dataset.g}).catch(()=>{})}));
+const _saveAccount=saveAccount;saveAccount=function(){_saveAccount();if(LIVE)apiQ('PATCH','/api/me',{name:SET.name}).catch(()=>{})};
+const _finishTrip=finishTrip;finishTrip=function(){const was=ecoDone;_finishTrip();if(LIVE&&!was&&ecoDone)apiQ('POST','/api/trips/complete',{passengers:paxN}).then(r=>{if(!r.queued)syncUser(r)}).catch(()=>{})};
+const _sendSOS=sendSOS;sendSOS=function(){_sendSOS();if(LIVE)apiQ('POST','/api/sos',{note:'SOS'}).catch(()=>{})};
+const _joinComm=joinComm;joinComm=function(){const k=joinK;_joinComm();if(LIVE)apiQ('POST','/api/me/communities',{community:k}).catch(()=>{})};
+const _openJoin=openJoin;openJoin=function(k){const was=!!SET.comms[k];_openJoin(k);if(LIVE&&was)apiQ('POST','/api/me/communities',{community:k,leave:true}).catch(()=>{})};
 function logout(){TOKEN=null;try{localStorage.removeItem('wavo_token')}catch(e){}toast('Déconnecté');go('screen-login',true)}
 
 /* ===== approbation du paiement mobile ===== */
@@ -1741,11 +1775,141 @@ delAccount=async function(){
   Object.assign(SET,{notifBook:true,notifMsg:true,notifRemind:true,notifPromo:false,autoShare:true,faceId:false,bigText:false,reduceMotion:false,defPay:'Wave',name:'Marc Guédé',gender:'Non précisé',verId:false,verSelfie:false,verPermis:false,circlePrio:false,ecoKg:0,ecoCars:0,ecoKm:0,comms:{}});
   booked=null;applySet();toast('Compte supprimé. Vos données ont été effacées.');go('screen-onboarding',true);
 };
+
+/* ================= PWA : hors ligne, synchronisation, installation ================= */
+// --- données critiques gardées sur l'appareil ---
+const ST_KEY='wavo_store';let store={profile:null,myTrips:[],bookings:[],recent:[]};
+try{Object.assign(store,JSON.parse(localStorage.getItem(ST_KEY)||'{}'))}catch(e){}
+function saveStore(){try{localStorage.setItem(ST_KEY,JSON.stringify(store))}catch(e){}}
+let bookMeta=null;
+function recordBooking(){
+  const m=bookMeta||{lid:'b'+Date.now()};bookMeta=null;
+  store.bookings.unshift({lid:m.lid,id:m.id||null,provisional:!!m.provisional,t:Object.assign({},sel),from:$('from').value,to:$('to').value,seats:paxN,pay:payM,pin:PIN,total:total(),status:'confirmed',ts:Date.now()});
+  store.bookings=store.bookings.slice(0,30);saveStore();
+}
+function restoreStore(){
+  const b=store.bookings.find(x=>x.status==='confirmed');
+  if(b){booked={t:b.t,pay:b.pay};PIN=b.pin;try{renderUpcoming()}catch(e){}}
+}
+function renderMyTrips(){
+  const el=$('myTripsList');if(!el)return;
+  el.innerHTML=store.myTrips.length?store.myTrips.slice(0,10).map(t=>`<div class="card static"><div class="card-row"><div><div class="card-title">${t.from} → ${t.to}</div><div class="card-sub">${fmt(parseInt(t.price,10)||0)} · ${t.seats} place${t.seats>1?'s':''}${t.womenOnly?' · Entre Femmes':''}</div></div><span class="badge ${t.synced?'badge-verified':'badge-pro'}" style="margin:0">${t.synced?'Publié':'En attente'}</span></div></div>`).join(''):'<p class="card-sub" style="padding:4px 2px 10px">Aucun trajet publié pour l\'instant.</p>';
+}
+// --- file de synchronisation ---
+const Q_KEY='wavo_syncq';let syncQueue=[],flushing=false;
+try{syncQueue=JSON.parse(localStorage.getItem(Q_KEY)||'[]')}catch(e){}
+function saveQ(){try{localStorage.setItem(Q_KEY,JSON.stringify(syncQueue))}catch(e){}}
+async function apiQ(method,path,body,meta){
+  if(navigator.onLine){try{return await api(method,path,body)}catch(e){if(!(e instanceof NetErr))throw e}}
+  syncQueue.push({id:Date.now()+Math.random().toString(36).slice(2,6),method,path,body,meta:meta||{},t:Date.now()});saveQ();netUI();
+  return {queued:true};
+}
+function onSynced(a,r){
+  if(a.meta.kind==='trip'){const t=store.myTrips.find(x=>x.lid===a.meta.lid);if(t){t.synced=true;t.id=r.id}}
+  if(a.meta.kind==='booking'){
+    const b=store.bookings.find(x=>x.lid===a.meta.lid);
+    if(b){const changed=b.pin!==r.pin;b.id=r.id;b.pin=r.pin;b.provisional=false;if(booked&&PIN&&changed){PIN=r.pin;try{makePin()}catch(e){}}if(changed)setTimeout(()=>toast('Code de prise en charge confirmé : '+r.pin),1500)}
+  }
+  saveStore();
+}
+async function flushQueue(manual){
+  if(flushing)return;
+  if(!navigator.onLine||!TOKEN){if(manual)toast(syncQueue.length?'Toujours hors ligne : '+syncQueue.length+' action(s) en attente':'Rien à synchroniser');return}
+  flushing=true;let n=0;
+  while(syncQueue.length){
+    const a=syncQueue[0];
+    try{const r=await api(a.method,a.path,a.body);onSynced(a,r);syncQueue.shift();n++;saveQ()}
+    catch(e){if(e instanceof NetErr)break;syncQueue.shift();saveQ();toast('Action refusée par le serveur : '+e.message);
+      if(a.meta.kind==='trip'){store.myTrips=store.myTrips.filter(x=>x.lid!==a.meta.lid)}
+      if(a.meta.kind==='booking'){store.bookings=store.bookings.filter(x=>x.lid!==a.meta.lid);if(booked){booked=null;try{renderUpcoming()}catch(_){}}}saveStore()}
+  }
+  flushing=false;netUI();renderMyTrips();
+  if(n){toast(n+' action'+(n>1?'s':'')+' synchronisée'+(n>1?'s':'')+' ✓')}
+  else if(manual&&!syncQueue.length)toast('Tout est à jour ✓');
+  if(TOKEN&&navigator.onLine){try{const u=await api('GET','/api/me');syncUser(u)}catch(e){}}
+}
+// --- état de la connexion ---
+let netTimer=null,wasOffline=!navigator.onLine;
+function netUI(){
+  const off=!navigator.onLine,q=syncQueue.length,bar=$('netBar');
+  if(off){bar.className='netbar';bar.innerHTML='<b>Hors ligne</b> – Vos trajets et réservations restent accessibles'+(q?' · '+q+' en attente':'');bar.hidden=false}
+  else if(wasOffline){bar.className='netbar on';bar.innerHTML='<b>En ligne</b>'+(q?' · synchronisation de '+q+' action(s)…':' · tout est à jour');bar.hidden=false;clearTimeout(netTimer);netTimer=setTimeout(()=>{if(navigator.onLine)bar.hidden=true},2800)}
+  else bar.hidden=true;
+  if(!off)wasOffline=false;else wasOffline=true;
+  if($('netRowT'))$('netRowT').textContent=(off?'Hors ligne':'En ligne')+(q?' · '+q+' action'+(q>1?'s':'')+' à synchroniser':' · tout est synchronisé');
+}
+addEventListener('online',()=>{netUI();flushQueue()});
+addEventListener('offline',netUI);
+// --- installation ---
+let deferredPrompt=null,installHidden=false,installedNow=false;
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
+function installUI(){
+  const can=!isStandalone()&&!installedNow;
+  const ios=!deferredPrompt&&isIOS;
+  const how=!deferredPrompt;
+  let dis=false;try{dis=localStorage.getItem('wavo_inst_dismiss')==='1'}catch(e){}
+  if($('installRow')){$('installRow').hidden=!can;$('installRowT').textContent=how?(ios?'Partager → Sur l\'écran d\'accueil':'Voir comment l\'ajouter à l\'écran d\'accueil'):'Sur l\'écran d\'accueil, utilisable hors ligne'}
+  if($('installCard')){$('installCard').hidden=!can||installHidden;$('installBtn').textContent=how?'Comment l\'installer ?':'Installer l\'application';
+    $('installTxt').textContent=ios?'Touchez Partager, puis « Sur l\'écran d\'accueil ». L\'application marche aussi sans connexion.':'Ajoutez l\'application à votre écran d\'accueil : elle marche aussi sans connexion.'}
+  if($('homeInstall'))$('homeInstall').hidden=!can||dis;
+}
+function hideInstall(){try{localStorage.setItem('wavo_inst_dismiss','1')}catch(e){}installUI()}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;installUI()});
+addEventListener('appinstalled',()=>{deferredPrompt=null;installedNow=true;installUI();toast('WAVO est installée ✓')});
+async function installApp(){
+  if(deferredPrompt){deferredPrompt.prompt();try{const c=await deferredPrompt.userChoice;if(c&&c.outcome==='accepted')installedNow=true}catch(e){}deferredPrompt=null;installUI()}
+  else openInfo(isIOS?'ios':'andr');
+}
+INFO.andr=['Installer WAVO sur votre téléphone','<p><b>Android (Chrome)</b></p><p>1. Touchez le menu <b>⋮</b> en haut à droite.</p><p>2. Choisissez <b>« Installer l\'application »</b> ou <b>« Ajouter à l\'écran d\'accueil »</b>.</p><p>3. Confirmez : l\'icône WAVO apparaît parmi vos applications.</p><p><b>Ordinateur (Chrome, Edge)</b></p><p>Cliquez sur l\'icône d\'installation dans la barre d\'adresse.</p><p class="card-sub">Si vous avez ouvert WAVO depuis WhatsApp ou Facebook, touchez « Ouvrir dans le navigateur » d\'abord.</p>'];
+INFO.ios=['Installer WAVO sur iPhone','<p>1. Ouvrez WAVO dans <b>Safari</b>.</p><p>2. Touchez le bouton <b>Partager</b> (le carré avec une flèche vers le haut).</p><p>3. Choisissez <b>« Sur l\'écran d\'accueil »</b>, puis <b>Ajouter</b>.</p><p class="card-sub">WAVO s\'ouvre alors en plein écran et reste utilisable sans connexion.</p>'];
+// --- service worker ---
+addEventListener('load',()=>{
+  if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+    navigator.serviceWorker.register('./sw.js').then(reg=>{
+      reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)toast('Mise à jour installée : relancez WAVO')})});
+    }).catch(()=>{});
+  }
+  installUI();netUI();
+});
+// déconnexion / suppression : plus aucune donnée du compte sur l'appareil
+async function wipeLocal(){
+  store={profile:null,myTrips:[],bookings:[],recent:[]};syncQueue=[];saveStore();saveQ();
+  try{navigator.serviceWorker&&navigator.serviceWorker.controller&&navigator.serviceWorker.controller.postMessage('CLEAR_API')}catch(e){}
+}
+const _logout=logout;
+logout=async function(){if(syncQueue.length&&navigator.onLine)await flushQueue();await wipeLocal();booked=null;try{renderUpcoming()}catch(e){}_logout()};
+const _delAccount=delAccount;
+delAccount=async function(){const armed=delArm2;await _delAccount();if(armed&&!TOKEN)await wipeLocal()};
+const _notifyBooking=notifyBooking;
+notifyBooking=function(){recordBooking();_notifyBooking()};
+const _cancelWait=cancelWait;
+cancelWait=function(){
+  const b=store.bookings.find(x=>x.status==='confirmed');
+  if(b){
+    b.status='cancelled';saveStore();
+    const qi=syncQueue.findIndex(a=>a.meta&&a.meta.lid===b.lid);
+    if(qi>=0){syncQueue.splice(qi,1);saveQ()}
+    else if(LIVE&&b.id)apiQ('POST','/api/bookings/'+b.id+'/cancel').catch(()=>{});
+    netUI();
+  }
+  _cancelWait();
+};
+const _show2=show;
+show=function(id){_show2(id);if(id==='screen-driver')renderMyTrips();if(id==='screen-onboarding'||id==='screen-settings')installUI();if(id==='screen-settings')netUI()};
 (async()=>{
-  try{const h=await fetch('/api/health');LIVE=h.ok&&(await h.json()).ok===true}catch(e){LIVE=false}
-  if(LIVE&&TOKEN){try{syncUser(await api('GET','/api/me'));await loadComms();go('screen-search',true)}catch(e){TOKEN=null;try{localStorage.removeItem('wavo_token')}catch(_){}}}
-  else if(!LIVE&&SET.phone){go('screen-search',true)}
-  applySet();
+  await 0;   // laisse l'initialisation de l'écran d'accueil se terminer
+  // 1) démarrage immédiat avec la session sauvegardée (aucun écran bloqué, même sans réseau)
+  if(TOKEN||SET.phone){restoreStore();go('screen-search',true)}
+  // 2) vérification du serveur en arrière-plan
+  let ok=false;
+  if(navigator.onLine){try{const h=await fetch('/api/health');ok=h.ok&&(await h.json()).ok===true}catch(e){}}
+  LIVE=ok||!!TOKEN;
+  if(LIVE&&TOKEN&&navigator.onLine){
+    try{syncUser(await api('GET','/api/me'));await loadComms();flushQueue()}
+    catch(e){if(!(e instanceof NetErr)){TOKEN=null;try{localStorage.removeItem('wavo_token')}catch(_){}toast('Session expirée : reconnectez-vous');go('screen-login',true)}}
+  }
+  applySet();netUI();installUI();
 })();
 
 /* init */
